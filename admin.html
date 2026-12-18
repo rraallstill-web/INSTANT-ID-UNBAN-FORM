@@ -3,85 +3,169 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Appeal Admin Panel</title>
+  <title>Admin Panel — Appeal Service</title>
   <style>
-    :root {
-      --bg: #0b0d12; --card: #121620; --border: #232a3b;
-      --text: #e8ecf4; --muted: #8b95a7; --accent: #16d91e;
-      --warning: #fdcb6e; --danger: #ff7675;
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: #0b0b0b; color: #f3f4f6; min-height: 100vh; padding: 20px 14px 48px; }
+    .container { max-width: 960px; margin: 0 auto; }
+    .card {
+      background: #141414; border: 1px solid #262626; border-radius: 14px;
+      padding: 18px; margin-bottom: 18px;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
-    body { background: var(--bg); color: var(--text); min-height: 100vh; }
-    #login-screen { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 16px; }
-    .login-box { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 26px; width: 100%; max-width: 360px; }
-    .login-box h2 { margin-bottom: 16px; }
-    .group { margin-bottom: 14px; }
-    .group label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
-    .group input { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 14px; }
-    .btn { width: 100%; padding: 10px; border: none; border-radius: 8px; background: var(--accent); color: #000; font-weight: 800; cursor: pointer; font-size: 14px; }
-    .err { color: var(--danger); font-size: 12px; margin-top: 8px; display: none; }
-    #dashboard { display: none; max-width: 1080px; margin: 0 auto; padding: 20px; }
-    header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 14px; border-bottom: 1px solid var(--border); margin-bottom: 20px; }
-    .logout { background: transparent; border: 1px solid var(--border); color: var(--text); padding: 8px 14px; border-radius: 8px; cursor: pointer; }
-    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin-bottom: 20px; overflow-x: auto; }
-    .panel h3 { font-size: 16px; margin-bottom: 14px; }
+    h1 { color: #16d91e; font-size: 22px; margin-bottom: 4px; }
+    h2 { color: #f59e0b; font-size: 16px; margin-bottom: 12px; }
+    .muted { color: #9ca3af; font-size: 13px; }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
-    .qr-preview { width: 150px; height: 150px; background: #fff; padding: 8px; border-radius: 10px; margin-top: 12px; display: block; object-fit: contain; }
-    table { width: 100%; border-collapse: collapse; min-width: 680px; }
-    th, td { text-align: left; padding: 10px; border-bottom: 1px solid var(--border); font-size: 13px; }
-    th { color: var(--muted); }
-    .badge { padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; }
-    .pending { background: rgba(253,203,110,0.15); color: var(--warning); }
-    .approved { background: rgba(22,217,30,0.15); color: var(--accent); }
-    .rejected { background: rgba(255,118,117,0.15); color: var(--danger); }
-    .act { padding: 5px 10px; border: none; border-radius: 6px; font-size: 12px; font-weight: 700; cursor: pointer; margin-right: 4px; }
+    .group { margin-bottom: 12px; }
+    label { display: block; font-size: 12px; color: #d1d5db; margin-bottom: 5px; font-weight: 600; }
+    input {
+      width: 100%; padding: 10px 12px; background: #1e1e1e; border: 1px solid #333;
+      border-radius: 8px; color: #fff; font-size: 14px; outline: none;
+    }
+    input:focus { border-color: #f59e0b; }
+    button {
+      padding: 10px 14px; border: none; border-radius: 8px; font-weight: 700;
+      cursor: pointer; font-size: 13px;
+    }
+    .btn-green { background: #16d91e; color: #000; }
+    .btn-amber { background: #f59e0b; color: #000; }
+    .btn-red { background: #dc2626; color: #fff; }
+    .btn-gray { background: #27272a; color: #fff; }
+    .topbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 16px; }
+    .preview-row { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin-top: 12px; }
+    .preview-box {
+      background: #1a1a1a; border: 1px solid #2e2e2e; border-radius: 10px;
+      padding: 10px 12px; display: flex; align-items: center; gap: 10px;
+    }
+    .preview-box img {
+      width: 56px; height: 56px; object-fit: contain; border-radius: 8px;
+      background: #fff; padding: 4px; display: none;
+    }
+    .preview-box img.show { display: block; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+    .stat { background: #1a1a1a; border: 1px solid #2a2a2a; border-radius: 10px; padding: 12px; text-align: center; }
+    .stat strong { display: block; font-size: 20px; color: #16d91e; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { border-bottom: 1px solid #262626; padding: 10px 8px; text-align: left; vertical-align: top; }
+    th { color: #f59e0b; font-size: 12px; }
+    .badge { padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; text-transform: uppercase; }
+    .pending { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+    .approved { background: rgba(22, 217, 30, 0.2); color: #4ade80; }
+    .rejected { background: rgba(220, 38, 38, 0.2); color: #f87171; }
+    .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background: #16d91e; color: #000; padding: 10px 18px; border-radius: 999px;
+      font-weight: 800; font-size: 13px; display: none; z-index: 60;
+    }
   </style>
 </head>
 <body>
-
-  <div id="login-screen">
-    <div class="login-box">
-      <h2>Admin Login</h2>
-      <div class="group"><label>Email</label><input type="email" id="email" placeholder="rraallstill@gmail.com" /></div>
-      <div class="group"><label>Password</label><input type="password" id="pass" placeholder="••••••••" /></div>
-      <button class="btn" id="loginBtn">Login</button>
-      <div class="err" id="loginErr"></div>
+  <div class="container">
+    <!-- Login Box -->
+    <div class="card" id="loginCard" style="max-width: 420px; margin: 40px auto;">
+      <h1>Admin Login</h1>
+      <p class="muted" style="margin-bottom: 14px;">Sign in with your authorized Firebase account</p>
+      <form id="loginForm">
+        <div class="group">
+          <label for="email">Email</label>
+          <input type="email" id="email" required placeholder="rraallstill@gmail.com" />
+        </div>
+        <div class="group">
+          <label for="password">Password</label>
+          <input type="password" id="password" required placeholder="Enter password" />
+        </div>
+        <button type="submit" class="btn-green" style="width: 100%;">Login</button>
+      </form>
     </div>
-  </div>
 
-  <div id="dashboard">
-    <header>
-      <h2>Appeal — Admin Panel</h2>
-      <button class="logout" id="logoutBtn">Logout</button>
-    </header>
-
-    <div class="panel">
-      <h3>Payment &amp; QR Code Settings</h3>
-      <div class="grid">
-        <div class="group"><label>UPI ID</label><input type="text" id="setUpi" placeholder="name@upi" /></div>
-        <div class="group"><label>Payee Name</label><input type="text" id="setPayee" placeholder="Appeal Service" /></div>
-        <div class="group"><label>Service Price (₹)</label><input type="number" id="setPrice" placeholder="4999" /></div>
-        <div class="group"><label>Custom QR Image URL (optional)</label><input type="text" id="setQrUrl" placeholder="https://.../qr.png" /></div>
+    <!-- Dashboard -->
+    <div id="dashboard" style="display: none;">
+      <div class="topbar">
+        <div>
+          <h1>Appeal Admin Dashboard</h1>
+          <span class="muted" id="adminEmail"></span>
+        </div>
+        <button type="button" class="btn-gray" id="logoutBtn">Logout</button>
       </div>
-      <button class="btn" id="saveBtn" style="max-width:200px;">Save QR &amp; Settings</button>
-      <img id="previewQr" class="qr-preview" src="" alt="QR Preview" />
-    </div>
 
-    <div class="panel">
-      <h3>Live Submissions</h3>
-      <table>
-        <thead>
-          <tr><th>UID</th><th>Name</th><th>Device</th><th>Server</th><th>Level</th><th>Amount</th><th>UTR</th><th>Status</th><th>Action</th></tr>
-        </thead>
-        <tbody id="tbody"></tbody>
-      </table>
+      <!-- Payment, QR & Logo Settings -->
+      <div class="card">
+        <h2>Payment, QR Code &amp; Branding Settings</h2>
+        <div class="grid">
+          <div class="group">
+            <label for="setUpi">UPI ID</label>
+            <input type="text" id="setUpi" placeholder="millionaireparth1@fam" />
+          </div>
+          <div class="group">
+            <label for="setPayee">Payee Name</label>
+            <input type="text" id="setPayee" placeholder="Appeal Service" />
+          </div>
+          <div class="group">
+            <label for="setPrice">Service Price (₹)</label>
+            <input type="number" id="setPrice" placeholder="4999" />
+          </div>
+          <div class="group">
+            <label for="setQrUrl">Custom QR Image URL (optional)</label>
+            <input type="text" id="setQrUrl" placeholder="https://.../qr.png" />
+          </div>
+          <div class="group">
+            <label for="setLogoUrl">Logo Image URL (optional)</label>
+            <input type="text" id="setLogoUrl" placeholder="https://.../logo.png" />
+          </div>
+        </div>
+        <div class="preview-row">
+          <button type="button" class="btn-amber" id="saveSettingsBtn">Save Settings</button>
+          <div class="preview-box">
+            <img id="previewLogo" alt="Logo Preview" />
+            <span class="muted" id="previewLogoText">Logo preview</span>
+          </div>
+          <div class="preview-box">
+            <img id="previewQr" alt="QR Preview" />
+            <span class="muted" id="previewQrText">QR preview</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Submissions -->
+      <div class="card">
+        <h2>Live Submissions</h2>
+        <div class="stats">
+          <div class="stat"><strong id="statTotal">0</strong><span class="muted">Total</span></div>
+          <div class="stat"><strong id="statPending" style="color:#fbbf24;">0</strong><span class="muted">Pending</span></div>
+          <div class="stat"><strong id="statApproved" style="color:#4ade80;">0</strong><span class="muted">Approved</span></div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>UID / Name</th>
+                <th>Device / Server</th>
+                <th>Reason / Level</th>
+                <th>UTR / Amount</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="appealsBody">
+              <tr><td colspan="6" class="muted">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
     </div>
   </div>
+
+  <div class="toast" id="toast"></div>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { getFirestore, collection, doc, getDoc, setDoc, updateDoc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import {
+      getFirestore, doc, getDoc, setDoc, collection, query, orderBy,
+      onSnapshot, updateDoc, deleteDoc
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyCd2mhbsBFUvDgb-wwuiYXAjFytymh2w4A",
@@ -95,100 +179,159 @@
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
-    let unsub = null;
 
-    document.getElementById("loginBtn").addEventListener("click", async () => {
-      const err = document.getElementById("loginErr");
-      err.style.display = "none";
+    let unsubAppeals = null;
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.style.display = "block";
+      setTimeout(() => { t.style.display = "none"; }, 2600);
+    }
+
+    function updatePreviews() {
+      const logoUrl = document.getElementById("setLogoUrl").value.trim();
+      const qrUrl = document.getElementById("setQrUrl").value.trim();
+      const pLogo = document.getElementById("previewLogo");
+      const pQr = document.getElementById("previewQr");
+
+      if (logoUrl.startsWith("http")) {
+        pLogo.src = logoUrl;
+        pLogo.classList.add("show");
+        document.getElementById("previewLogoText").textContent = "Logo loaded";
+      } else {
+        pLogo.classList.remove("show");
+        document.getElementById("previewLogoText").textContent = "No logo URL";
+      }
+
+      if (qrUrl.startsWith("http")) {
+        pQr.src = qrUrl;
+        pQr.classList.add("show");
+        document.getElementById("previewQrText").textContent = "Custom QR";
+      } else {
+        pQr.classList.remove("show");
+        document.getElementById("previewQrText").textContent = "Auto QR";
+      }
+    }
+
+    document.getElementById("setLogoUrl").addEventListener("input", updatePreviews);
+    document.getElementById("setQrUrl").addEventListener("input", updatePreviews);
+
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
       try {
-        await signInWithEmailAndPassword(auth, document.getElementById("email").value.trim(), document.getElementById("pass").value);
-      } catch (e) {
-        err.textContent = e.message;
-        err.style.display = "block";
+        await signInWithEmailAndPassword(
+          auth,
+          document.getElementById("email").value.trim(),
+          document.getElementById("password").value
+        );
+      } catch (err) {
+        showToast("Login failed: check email/password");
       }
     });
 
-    document.getElementById("logoutBtn").addEventListener("click", () => signOut(auth));
-
-    function updatePreview() {
-      const upi = document.getElementById("setUpi").value.trim() || "millionaireparth1@fam";
-      const payee = document.getElementById("setPayee").value.trim() || "Appeal Service";
-      const price = document.getElementById("setPrice").value.trim() || "4999";
-      const qrUrl = document.getElementById("setQrUrl").value.trim();
-      const img = document.getElementById("previewQr");
-      if (qrUrl.startsWith("http")) {
-        img.src = qrUrl;
-      } else {
-        const uri = `upi://pay?pa=${encodeURIComponent(upi)}&pn=${encodeURIComponent(payee)}&am=${price}&cu=INR`;
-        img.src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(uri)}`;
-      }
-    }
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+      await signOut(auth);
+    });
 
     async function loadSettings() {
       const snap = await getDoc(doc(db, "settings", "appeal"));
-      if (snap.exists()) {
-        const d = snap.data();
-        document.getElementById("setUpi").value = d.upi || "";
-        document.getElementById("setPayee").value = d.payee || "";
-        document.getElementById("setPrice").value = d.price || 4999;
-        document.getElementById("setQrUrl").value = d.qrUrl || "";
-      }
-      updatePreview();
+      const d = snap.exists() ? snap.data() : {};
+      document.getElementById("setUpi").value = d.upi || "millionaireparth1@fam";
+      document.getElementById("setPayee").value = d.payee || "Appeal Service";
+      document.getElementById("setPrice").value = d.price || 4999;
+      document.getElementById("setQrUrl").value = d.qrUrl || "";
+      document.getElementById("setLogoUrl").value = d.logoUrl || "";
+      updatePreviews();
     }
 
-    document.getElementById("saveBtn").addEventListener("click", async () => {
-      await setDoc(doc(db, "settings", "appeal"), {
-        upi: document.getElementById("setUpi").value.trim(),
-        payee: document.getElementById("setPayee").value.trim(),
-        price: Number(document.getElementById("setPrice").value || 4999),
-        qrUrl: document.getElementById("setQrUrl").value.trim()
-      }, { merge: true });
-      updatePreview();
-      alert("QR & Settings saved!");
+    document.getElementById("saveSettingsBtn").addEventListener("click", async () => {
+      const btn = document.getElementById("saveSettingsBtn");
+      btn.disabled = true;
+      try {
+        await setDoc(doc(db, "settings", "appeal"), {
+          upi: document.getElementById("setUpi").value.trim() || "millionaireparth1@fam",
+          payee: document.getElementById("setPayee").value.trim() || "Appeal Service",
+          price: Number(document.getElementById("setPrice").value || 4999),
+          qrUrl: document.getElementById("setQrUrl").value.trim(),
+          logoUrl: document.getElementById("setLogoUrl").value.trim()
+        }, { merge: true });
+        updatePreviews();
+        showToast("Settings saved!");
+      } catch (err) {
+        showToast("Save failed: check rules");
+      } finally {
+        btn.disabled = false;
+      }
     });
 
     function listenAppeals() {
+      if (unsubAppeals) unsubAppeals();
       const q = query(collection(db, "appeals"), orderBy("createdAt", "desc"));
-      unsub = onSnapshot(q, (snap) => {
-        const tbody = document.getElementById("tbody");
-        tbody.innerHTML = "";
-        snap.forEach((docSnap) => {
-          const d = docSnap.data();
-          const tr = document.createElement("tr");
-          tr.innerHTML = `
-            <td>${d.uid || "-"}</td>
-            <td>${d.accountName || "-"}</td>
-            <td>${d.device || "-"}</td>
-            <td>${d.server || "-"}</td>
-            <td>${d.level || "-"}</td>
-            <td>₹${d.amount || 4999}</td>
-            <td>${d.utr || "-"}</td>
-            <td><span class="badge ${d.status || "pending"}">${(d.status || "pending").toUpperCase()}</span></td>
-            <td>
-              ${d.status === "pending" ? `
-                <button class="act" style="background:#16d91e;color:#000" data-id="${docSnap.id}" data-s="approved">Approve</button>
-                <button class="act" style="background:#ff7675;color:#000" data-id="${docSnap.id}" data-s="rejected">Reject</button>
-              ` : "Done"}
-            </td>
-          `;
-          tbody.appendChild(tr);
-        });
-        tbody.querySelectorAll(".act").forEach((b) => {
-          b.addEventListener("click", () => updateDoc(doc(db, "appeals", b.dataset.id), { status: b.dataset.s }));
-        });
+      unsubAppeals = onSnapshot(q, (snap) => {
+        const tbody = document.getElementById("appealsBody");
+        let total = 0, pending = 0, approved = 0;
+        if (snap.empty) {
+          tbody.innerHTML = '<tr><td colspan="6" class="muted">No appeals yet.</td></tr>';
+        } else {
+          tbody.innerHTML = "";
+          snap.forEach((docSnap) => {
+            const d = docSnap.data();
+            const id = docSnap.id;
+            const st = d.status || "pending";
+            total++;
+            if (st === "pending") pending++;
+            if (st === "approved") approved++;
+
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+              <td><strong>${d.uid || "-"}</strong><br><span class="muted">${d.accountName || "-"}</span></td>
+              <td>${d.device || "-"}<br><span class="muted">${d.server || "-"}</span></td>
+              <td>${d.reason || "-"}<br><span class="muted">Lv ${d.level || "-"}</span></td>
+              <td><code>${d.utr || "-"}</code><br><span class="muted">₹${Number(d.amount || 4999).toLocaleString("en-IN")}</span></td>
+              <td><span class="badge ${st}">${st}</span></td>
+              <td>
+                <div class="actions">
+                  <button class="btn-green" data-act="approve" data-id="${id}">Approve</button>
+                  <button class="btn-amber" data-act="reject" data-id="${id}">Reject</button>
+                  <button class="btn-red" data-act="delete" data-id="${id}">Delete</button>
+                </div>
+              </td>
+            `;
+            tbody.appendChild(tr);
+          });
+        }
+        document.getElementById("statTotal").textContent = total;
+        document.getElementById("statPending").textContent = pending;
+        document.getElementById("statApproved").textContent = approved;
       });
     }
 
-    onAuthStateChanged(auth, (user) => {
+    document.getElementById("appealsBody").addEventListener("click", async (e) => {
+      const btn = e.target.closest("button[data-act]");
+      if (!btn) return;
+      const { act, id } = btn.dataset;
+      try {
+        if (act === "approve") await updateDoc(doc(db, "appeals", id), { status: "approved" });
+        if (act === "reject") await updateDoc(doc(db, "appeals", id), { status: "rejected" });
+        if (act === "delete") await deleteDoc(doc(db, "appeals", id));
+        showToast(`Updated: ${act}`);
+      } catch (err) {
+        showToast("Action failed");
+      }
+    });
+
+    onAuthStateChanged(auth, async (user) => {
       if (user) {
-        document.getElementById("login-screen").style.display = "none";
+        document.getElementById("loginCard").style.display = "none";
         document.getElementById("dashboard").style.display = "block";
-        loadSettings();
+        document.getElementById("adminEmail").textContent = user.email;
+        await loadSettings();
         listenAppeals();
       } else {
-        if (unsub) unsub();
+        if (unsubAppeals) unsubAppeals();
         document.getElementById("dashboard").style.display = "none";
-        document.getElementById("login-screen").style.display = "flex";
+        document.getElementById("loginCard").style.display = "block";
       }
     });
   </script>
