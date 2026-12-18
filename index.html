@@ -10,31 +10,11 @@
       background-color: #050505; color: #ffffff; min-height: 100vh;
       display: flex; flex-direction: column; align-items: center; padding: 28px 16px 48px;
     }
-    ..brand-logo {
-  display: none !important;
-  width: auto !important;
-  max-width: min(300px, 78vw) !important;
-  height: auto !important;
-  max-height: 92px !important;
-  object-fit: contain !important;
-  background: transparent !important;
-  border: none !important;
-  box-shadow: none !important;
-  border-radius: 0 !important;
-  padding: 0 !important;
-  margin: 0 auto 12px !important;
-  mix-blend-mode: screen;
-}
-.brand-logo.show {
-  display: block !important;
-}
-
-}
-.brand-logo.show { display: block; }
-
-}
-.brand-logo.show { display: block; }
-
+    .brand-logo {
+      width: auto; max-width: min(300px, 82vw); max-height: 92px; height: auto;
+      object-fit: contain; background: transparent; border: none; box-shadow: none;
+      border-radius: 0; padding: 0; margin: 0 auto 12px;
+      mix-blend-mode: screen; display: none;
     }
     .brand-logo.show { display: block; }
     .brand-title {
@@ -244,9 +224,11 @@
 
     function applyLogo() {
       const img = document.getElementById("brandLogo");
-      if (config.logoUrl && config.logoUrl.trim().startsWith("http")) {
-        img.src = config.logoUrl.trim();
-        img.classList.add("show");
+      const url = (config.logoUrl || "").trim();
+      if (url.startsWith("http")) {
+        img.onload = () => img.classList.add("show");
+        img.onerror = () => img.classList.remove("show");
+        img.src = url;
       } else {
         img.classList.remove("show");
       }
