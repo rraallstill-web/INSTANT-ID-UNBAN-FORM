@@ -10,6 +10,12 @@
       background-color: #050505; color: #ffffff; min-height: 100vh;
       display: flex; flex-direction: column; align-items: center; padding: 28px 16px 48px;
     }
+    .brand-logo {
+      width: 68px; height: 68px; object-fit: contain; border-radius: 14px;
+      background: #141414; border: 1px solid #262626; padding: 6px;
+      margin-bottom: 12px; display: none;
+    }
+    .brand-logo.show { display: block; }
     .brand-title {
       font-size: 28px; font-weight: 800; text-align: center; color: #16d91e;
       text-shadow: 0 0 14px rgba(22, 217, 30, 0.55); margin-bottom: 10px;
@@ -92,6 +98,7 @@
 </head>
 <body>
 
+  <img id="brandLogo" class="brand-logo" alt="Logo" />
   <h1 class="brand-title">Account Appeal<br />Form</h1>
   <div class="price-pill" id="topPricePill">Service Fee: ₹4,999</div>
 
@@ -195,7 +202,8 @@
       upi: "millionaireparth1@fam",
       payee: "Appeal Service",
       price: 4999,
-      qrUrl: ""
+      qrUrl: "",
+      logoUrl: ""
     };
     let formData = null;
 
@@ -213,6 +221,16 @@
       document.getElementById("proceedBtn").textContent = "PROCEED TO PAY ₹" + p;
     }
 
+    function applyLogo() {
+      const img = document.getElementById("brandLogo");
+      if (config.logoUrl && config.logoUrl.trim().startsWith("http")) {
+        img.src = config.logoUrl.trim();
+        img.classList.add("show");
+      } else {
+        img.classList.remove("show");
+      }
+    }
+
     async function loadLiveSettings() {
       try {
         const snap = await getDoc(doc(db, "settings", "appeal"));
@@ -222,7 +240,9 @@
           if (d.payee) config.payee = d.payee;
           if (d.price) config.price = Number(d.price);
           if (d.qrUrl !== undefined) config.qrUrl = d.qrUrl;
+          if (d.logoUrl !== undefined) config.logoUrl = d.logoUrl;
           applyPrice();
+          applyLogo();
         }
       } catch (e) {}
     }
