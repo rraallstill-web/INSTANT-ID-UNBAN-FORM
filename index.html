@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Appeal Form — ₹4,999</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      background-color: #050505; color: #ffffff; min-height: 100vh;
+      display: flex; flex-direction: column; align-items: center; padding: 28px 16px 48px;
+    }
+    .brand-title {
+      font-size: 28px; font-weight: 800; text-align: center; color: #16d91e;
+      text-shadow: 0 0 14px rgba(22, 217, 30, 0.55); margin-bottom: 10px;
+      line-height: 1.2; text-transform: uppercase;
+    }
+    .price-pill {
+      display: inline-block; background: rgba(245, 158, 11, 0.14);
+      border: 1px solid #f59e0b; color: #f59e0b; font-size: 16px;
+      font-weight: 800; padding: 6px 18px; border-radius: 999px; margin-bottom: 22px;
+    }
+    .form-card {
+      width: 100%; max-width: 420px; background: #141414; border: 1px solid #262626;
+      border-radius: 14px; padding: 22px 18px; box-shadow: 0 0 28px rgba(255, 165, 0, 0.12);
+    }
+    .field { margin-bottom: 16px; }
+    label { display: block; font-size: 14px; font-weight: 700; color: #f59e0b; margin-bottom: 6px; }
+    label span { color: #b91c1c; font-weight: 400; font-size: 12px; }
+    input[type="text"], input[type="number"], select, input[type="file"] {
+      width: 100%; padding: 12px 14px; background: #1e1e1e; border: 1px solid #333333;
+      border-radius: 8px; color: #e5e7eb; font-size: 14px; outline: none;
+    }
+    input:focus, select:focus { border-color: #f59e0b; }
+    input[type="file"]::file-selector-button {
+      background: #e5e7eb; color: #111111; border: none; padding: 6px 12px;
+      border-radius: 4px; font-weight: 600; margin-right: 10px; cursor: pointer;
+    }
+    .price-box {
+      display: flex; justify-content: space-between; align-items: center;
+      background: #1a1a1a; border: 1px solid #333333; border-radius: 8px;
+      padding: 12px 14px; margin-bottom: 14px; font-size: 14px;
+    }
+    .price-box strong { color: #16d91e; font-size: 18px; font-weight: 800; }
+    .submit-btn {
+      width: 100%; padding: 13px; background: #05b60d; color: #ffffff;
+      border: none; border-radius: 8px; font-size: 15px; font-weight: 800;
+      letter-spacing: 0.5px; cursor: pointer;
+    }
+    .submit-btn:hover { background: #049c0b; }
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.8);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+    }
+    .modal-overlay.show { display: flex; }
+    .modal-box {
+      width: 100%; max-width: 390px; background: #141414; border: 1px solid #2e2e2e;
+      border-radius: 16px; padding: 20px; text-align: center;
+    }
+    .modal-box h3 { color: #16d91e; margin-bottom: 4px; }
+    .modal-box p { font-size: 12px; color: #9ca3af; margin-bottom: 12px; }
+    .qr-wrap {
+      background: #ffffff; display: inline-block; padding: 10px;
+      border-radius: 12px; margin-bottom: 10px;
+    }
+    .qr-wrap img { width: 190px; height: 190px; display: block; object-fit: contain; }
+    .upi-pill {
+      display: inline-flex; align-items: center; gap: 8px; background: #1e1e1e;
+      border: 1px solid #333; padding: 6px 12px; border-radius: 999px; font-size: 12px;
+      margin-bottom: 12px;
+    }
+    .upi-pill button {
+      background: #f59e0b; color: #000; border: none; border-radius: 999px;
+      padding: 3px 10px; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .pay-link {
+      display: block; width: 100%; padding: 11px; background: #2563eb;
+      color: #fff; text-decoration: none; border-radius: 8px; font-weight: 700;
+      font-size: 14px; margin-bottom: 12px;
+    }
+    .modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+    .cancel-btn {
+      padding: 11px; background: #262626; color: #fff; border: 1px solid #404040;
+      border-radius: 8px; font-weight: 700; cursor: pointer;
+    }
+    .toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background: #16d91e; color: #000; padding: 10px 18px; border-radius: 999px;
+      font-weight: 800; font-size: 13px; display: none; z-index: 60;
+    }
+  </style>
+</head>
+<body>
+
+  <h1 class="brand-title">Account Appeal<br />Form</h1>
+  <div class="price-pill" id="topPricePill">Service Fee: ₹4,999</div>
+
+  <form class="form-card" id="appealForm">
+    <div class="field">
+      <label for="uid">Player ID (UID)</label>
+      <input type="number" id="uid" placeholder="Enter your UID" required />
+    </div>
+    <div class="field">
+      <label for="accountName">Account Name</label>
+      <input type="text" id="accountName" placeholder="Enter your account name" required />
+    </div>
+    <div class="field">
+      <label for="device">Your Device</label>
+      <select id="device" required>
+        <option value="">Choose your device</option>
+        <option value="Android">Android</option>
+        <option value="iOS">iOS</option>
+        <option value="PC / Emulator">PC / Emulator</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="server">Server/Region</label>
+      <select id="server" required>
+        <option value="">Select your server</option>
+        <option value="India">India</option>
+        <option value="Singapore">Singapore</option>
+        <option value="Europe">Europe</option>
+        <option value="North America">North America</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="reason">Reason for Ban</label>
+      <select id="reason" required>
+        <option value="">Select reason for ban</option>
+        <option value="Unknown / Mistake">Unknown / Mistake</option>
+        <option value="Third-party App">Third-party App</option>
+        <option value="Unusual Activity">Unusual Activity</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="level">ID Level</label>
+      <input type="number" id="level" placeholder="Enter your ID level" required />
+    </div>
+    <div class="field">
+      <label for="screenshot">Upload Screenshot <span>(screenshot of message)</span></label>
+      <input type="file" id="screenshot" accept="image/*" />
+    </div>
+
+    <div class="price-box">
+      <span>Total Payable</span>
+      <strong id="boxPrice">₹4,999</strong>
+    </div>
+
+    <button type="submit" class="submit-btn" id="proceedBtn">PROCEED TO PAY ₹4,999</button>
+  </form>
+
+  <!-- UPI QR Payment Modal -->
+  <div class="modal-overlay" id="payModal">
+    <div class="modal-box">
+      <h3>Complete Payment</h3>
+      <p id="modalPayee">Scan QR &amp; enter 12-digit UTR number</p>
+      <div class="qr-wrap">
+        <img id="qrImg" src="" alt="UPI QR Code" />
+      </div><br />
+      <div class="upi-pill">
+        <span id="upiText">millionaireparth1@fam</span>
+        <button type="button" id="copyBtn">Copy</button>
+      </div>
+      <a id="upiAppLink" href="#" class="pay-link">Pay with UPI App</a>
+      <div class="field" style="text-align:left; margin-bottom:6px;">
+        <label for="utrInput">12-Digit UTR Number</label>
+        <input type="text" id="utrInput" inputmode="numeric" maxlength="12" placeholder="e.g. 435219876543" />
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="cancel-btn" id="cancelPayBtn">Cancel</button>
+        <button type="button" class="submit-btn" id="submitOrderBtn">Submit</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, collection, addDoc, doc, getDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCd2mhbsBFUvDgb-wwuiYXAjFytymh2w4A",
+      authDomain: "darkcardx.firebaseapp.com",
+      projectId: "darkcardx",
+      storageBucket: "darkcardx.firebasestorage.app",
+      messagingSenderId: "301684443138",
+      appId: "1:301684443138:web:4535b8e533923ac2453f1b"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    let config = {
+      upi: "millionaireparth1@fam",
+      payee: "Appeal Service",
+      price: 4999,
+      qrUrl: ""
+    };
+    let formData = null;
+
+    function showToast(text) {
+      const t = document.getElementById("toast");
+      t.textContent = text;
+      t.style.display = "block";
+      setTimeout(() => { t.style.display = "none"; }, 2800);
+    }
+
+    function applyPrice() {
+      const p = Number(config.price || 4999).toLocaleString("en-IN");
+      document.getElementById("topPricePill").textContent = "Service Fee: ₹" + p;
+      document.getElementById("boxPrice").textContent = "₹" + p;
+      document.getElementById("proceedBtn").textContent = "PROCEED TO PAY ₹" + p;
+    }
+
+    async function loadLiveSettings() {
+      try {
+        const snap = await getDoc(doc(db, "settings", "appeal"));
+        if (snap.exists()) {
+          const d = snap.data();
+          if (d.upi) config.upi = d.upi;
+          if (d.payee) config.payee = d.payee;
+          if (d.price) config.price = Number(d.price);
+          if (d.qrUrl !== undefined) config.qrUrl = d.qrUrl;
+          applyPrice();
+        }
+      } catch (e) {}
+    }
+
+    loadLiveSettings();
+
+    document.getElementById("appealForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      formData = {
+        uid: document.getElementById("uid").value.trim(),
+        accountName: document.getElementById("accountName").value.trim(),
+        device: document.getElementById("device").value,
+        server: document.getElementById("server").value,
+        reason: document.getElementById("reason").value,
+        level: document.getElementById("level").value.trim(),
+        amount: Number(config.price || 4999)
+      };
+
+      const upiUri = `upi://pay?pa=${encodeURIComponent(config.upi)}&pn=${encodeURIComponent(config.payee)}&am=${config.price}&cu=INR`;
+      document.getElementById("upiText").textContent = config.upi;
+      document.getElementById("modalPayee").textContent = `${config.payee} — Pay ₹${Number(config.price).toLocaleString("en-IN")}`;
+      document.getElementById("upiAppLink").href = upiUri;
+
+      const qrImg = document.getElementById("qrImg");
+      if (config.qrUrl && config.qrUrl.trim().startsWith("http")) {
+        qrImg.src = config.qrUrl.trim();
+      } else {
+        qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(upiUri)}`;
+      }
+
+      document.getElementById("utrInput").value = "";
+      document.getElementById("payModal").classList.add("show");
+    });
+
+    document.getElementById("copyBtn").addEventListener("click", () => {
+      navigator.clipboard?.writeText(config.upi);
+      showToast("UPI ID Copied!");
+    });
+
+    document.getElementById("utrInput").addEventListener("input", function () {
+      this.value = this.value.replace(/\D/g, "").slice(0, 12);
+    });
+
+    document.getElementById("cancelPayBtn").addEventListener("click", () => {
+      document.getElementById("payModal").classList.remove("show");
+    });
+
+    document.getElementById("submitOrderBtn").addEventListener("click", async () => {
+      const utr = document.getElementById("utrInput").value.trim();
+      if (!/^\d{12}$/.test(utr)) {
+        showToast("Enter valid 12-digit UTR!");
+        return;
+      }
+      const btn = document.getElementById("submitOrderBtn");
+      btn.disabled = true;
+      btn.textContent = "Saving...";
+      try {
+        await addDoc(collection(db, "appeals"), {
+          ...formData,
+          utr,
+          status: "pending",
+          createdAt: serverTimestamp()
+        });
+        document.getElementById("payModal").classList.remove("show");
+        document.getElementById("appealForm").reset();
+        showToast("Submitted! Verification pending.");
+      } catch (err) {
+        showToast("Error: Firestore rules check karein");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Submit";
+      }
+    });
+  </script>
+</body>
+</html>
