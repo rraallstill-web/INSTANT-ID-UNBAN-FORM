@@ -10,10 +10,20 @@
       background-color: #050505; color: #ffffff; min-height: 100vh;
       display: flex; flex-direction: column; align-items: center; padding: 28px 16px 48px;
     }
-    .brand-logo {
-      width: 68px; height: 68px; object-fit: contain; border-radius: 14px;
-      background: #141414; border: 1px solid #262626; padding: 6px;
-      margin-bottom: 12px; display: none;
+    ..brand-logo {
+  width: 100%;
+  max-width: 260px;
+  height: 76px;
+  object-fit: contain;
+  border-radius: 12px;
+  background: #050505;
+  border: 1px solid #262626;
+  padding: 6px 12px;
+  margin-bottom: 14px;
+  display: none;
+}
+.brand-logo.show { display: block; }
+
     }
     .brand-logo.show { display: block; }
     .brand-title {
